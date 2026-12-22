@@ -119,7 +119,7 @@ abstract class helper {
                 if ($rule->should_warn_instead_of_redirect()) {
                     \core\notification::info(get_string('redirectwarning', 'tool_redirects', [
                         'target'  => $target->out(),
-                        'regex'   => $rule->get_regex(),
+                        'regex'   => s($rule->get_regex()),
                         'editurl' => (new \moodle_url('/admin/tool/redirects/index.php'))->out(),
                     ]));
                     break;
