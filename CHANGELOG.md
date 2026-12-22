@@ -9,3 +9,4 @@
 ### Fixed
 
 - Fix a rule's pattern being shown unsafely in the warning that administrators see.
+- Fix redirects running while the site is being upgraded.
