@@ -25,8 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026020305;
-$plugin->release   = 2026020305; // Match release exactly to version.
+$plugin->version   = 2026020306;
+$plugin->release   = 2026020306; // Match release exactly to version.
 $plugin->requires  = 2022112800; // Moodle 4.1.
 $plugin->component = 'tool_redirects';
 $plugin->maturity  = MATURITY_STABLE;
