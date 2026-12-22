@@ -36,6 +36,7 @@ https://docs.moodle.org/en/Installing_plugins
 
 * Navigate to Site Administration > Plugins > Admin tools > Redirects
 * Add rules. Each line should be a redirect rule like [php regex of local moodle URL to redirect from]=>[any URL to redirect to]. E.g. #/my/#=>/course/view.php?id=2 
+* Use capture groups from the regex in the redirect URL as `$1`, `$2` etc. E.g. `#^/old/(\d+)#=>/course/view.php?id=$1`. Captured text is URL encoded, so it cannot add parameters or change the host
 * Enable or disable redirects for administrators
 
 If you wish to use redirects for urls which do not exist, eg /some-vanity-url then your webserver

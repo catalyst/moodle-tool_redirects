@@ -84,6 +84,41 @@ final class redirect_rule_test extends \advanced_testcase {
     }
 
     /**
+     * Test that capture groups are added to the redirect URL.
+     *
+     * @dataProvider capture_group_provider
+     * @param string $regex Rule regex.
+     * @param string $target Redirect URL template.
+     * @param string $from URL being requested.
+     * @param string $expected Expected redirect URL.
+     */
+    public function test_capture_groups_in_redirect_url(string $regex, string $target, string $from, string $expected): void {
+        $config = new \tool_redirects\rule_config(['regex' => $regex, 'redirecturl' => $target] + $this->configdata);
+        $rule = new \tool_redirects\redirect_rule($config, new \tool_redirects\regex_validator($config->regex));
+
+        $this->assertTrue($rule->should_redirect(new \moodle_url($from)));
+        $this->assertEquals($expected, $rule->get_redirect_url()->out(false));
+    }
+
+    /**
+     * Data for test_capture_groups_in_redirect_url.
+     *
+     * @return array
+     */
+    public static function capture_group_provider(): array {
+        return [
+            'dollar' => ['#^/old/(\d+)#', '/course/view.php?id=$1', 'http://example.com/old/42',
+                'http://example.com/course/view.php?id=42'],
+            'braces and backslash' => ['#^/(\w+)/(\w+)#', '/x/${2}/\1', 'http://example.com/a/b', 'http://example.com/x/b/a'],
+            'path kept' => ['#^/go/(.*)#', '/new/$1', 'http://example.com/go/a/b', 'http://example.com/new/a/b'],
+            'encoded' => ['#^/go/(.*)#', '/new?q=$1', 'http://example.com/go/a&b=c', 'http://example.com/new?q=a%26b%3Dc'],
+            'missing group' => ['#^/go/(x)?#', '/new/$2', 'http://example.com/go/', 'http://example.com/new/'],
+            'dot segments' => ['#^/go/(.*)#', '/new/$1', 'http://example.com/go/a/../%2E%2E/b/./c', 'http://example.com/new/a/b/c'],
+            'no protocol relative' => ['#^/go(/.*)#', '/$1', 'http://example.com/go//evil.com', 'http://example.com/evil.com'],
+        ];
+    }
+
+    /**
      * Test that should not redirect from external URLs.
      */
     public function test_should_not_redirect_from_external_urls(): void {
