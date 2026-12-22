@@ -91,7 +91,7 @@ abstract class helper {
      * Redirects based on rules
      */
     public static function redirect_from_rules() {
-        global $FULLME;
+        global $CFG, $FULLME;
 
         if (during_initial_install() || isset($CFG->upgraderunning)) {
             // Do nothing during installation or upgrade.
