@@ -49,6 +49,13 @@ class redirect_rule {
     protected $validator;
 
     /**
+     * Groups captured by the regex the last time the rule matched.
+     *
+     * @var string[]
+     */
+    protected $matches = [];
+
+    /**
      * Constructor.
      *
      * @param rule_config $config Config object for a rule.
@@ -108,7 +115,8 @@ class redirect_rule {
             return false;
         }
 
-        return (preg_match($this->config->regex, $localurl) == 1);
+        $this->matches = [];
+        return (preg_match($this->config->regex, $localurl, $this->matches) == 1);
     }
 
     /**
@@ -142,10 +150,39 @@ class redirect_rule {
 
     /**
      * Return URL to redirect to.
+     *
+     * Capture groups from the regex can be used in the redirect url as $1, ${1} or \1. Captured text is url encoded
+     * (slashes are kept, dot segments are removed) so it cannot add parameters, change the host or climb out of the target path.
+     *
      * @return \moodle_url
      */
     public function get_redirect_url() {
         $url = trim($this->config->redirecturl);
+
+        if (!empty($this->matches)) {
+            $matches = $this->matches;
+            $result = preg_replace_callback('/\$\{(\d+)\}|\$(\d+)|\\\\(\d+)/', function ($found) use ($matches) {
+                $index = (int) end($found);
+                $value = $matches[$index] ?? '';
+                $segments = [];
+                foreach (explode('/', $value) as $segment) {
+                    $segment = rawurldecode($segment);
+                    // Dot segments would let the captured text climb out of the path the rule points at.
+                    if ($segment !== '.' && $segment !== '..') {
+                        $segments[] = rawurlencode($segment);
+                    }
+                }
+                return implode('/', $segments);
+            }, $url);
+            if ($result !== null) {
+                $url = $result;
+            }
+            // A captured leading slash must not turn a local target into a protocol relative url.
+            if (strpos($url, '/') === 0) {
+                $url = '/' . ltrim($url, '/');
+            }
+        }
+
         $url = str_replace('[SESSKEY]', sesskey(), $url);
         return new \moodle_url($url);
     }

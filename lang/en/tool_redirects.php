@@ -43,6 +43,12 @@ $string['rules_desc'] = '<p>Each line should be a redirect rule like [php regex 
 #\/index\.php#=>/some-other-page
 #\/index\.php#=>https://some.other.site.com/
 </pre>
+<p>Groups captured by the regex can be used in the redirect url as $1, $2 etc, eg:</p>
+<pre>
+#^\/old\/(\d+)#=>/course/view.php?id=$1
+#^\/go\/(.*)#=>/new/$1
+</pre>
+<p>Captured text is url encoded, so it cannot add parameters or change the host of the redirect url.</p>
 <p>You can also use the following tokens in the redirect url which will be dynamcially added:<p>
 <pre>
 [SESSKEY] - use with care to not open up XSS vulnerabilities
