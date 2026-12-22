@@ -11,3 +11,4 @@
 - Fix a rule's pattern being shown unsafely in the warning that administrators see.
 - Fix redirects running while the site is being upgraded.
 - Fix the redirect rules page not appearing in the admin menu for users who have permission to manage redirects but are not site administrators.
+- Fix the session key being added to redirects that go to other websites. It is now only added to redirects within the site.
