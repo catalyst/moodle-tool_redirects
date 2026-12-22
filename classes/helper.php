@@ -118,9 +118,9 @@ abstract class helper {
                 // Check of backdoor for admins in case of a horrible mistake happened.
                 if ($rule->should_warn_instead_of_redirect()) {
                     \core\notification::info(get_string('redirectwarning', 'tool_redirects', [
-                        'target'  => $target->out(),
+                        'target'  => s($target->out(false)),
                         'regex'   => s($rule->get_regex()),
-                        'editurl' => (new \moodle_url('/admin/tool/redirects/index.php'))->out(),
+                        'editurl' => s((new \moodle_url('/admin/tool/redirects/index.php'))->out(false)),
                     ]));
                     break;
                 }
