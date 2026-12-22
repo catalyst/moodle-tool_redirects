@@ -119,6 +119,30 @@ final class redirect_rule_test extends \advanced_testcase {
     }
 
     /**
+     * Test that the session key is only added to local redirect URLs.
+     */
+    public function test_sesskey_is_only_added_to_local_urls(): void {
+        $this->setAdminUser();
+        $make = function (string $target): \tool_redirects\redirect_rule {
+            $config = new \tool_redirects\rule_config(['redirecturl' => $target] + $this->configdata);
+            return new \tool_redirects\redirect_rule($config, new \tool_redirects\regex_validator($config->regex));
+        };
+
+        $this->assertEquals(
+            'http://example.com/admin/x.php?sesskey=' . sesskey(),
+            $make('/admin/x.php?sesskey=[SESSKEY]')->get_redirect_url()->out(false)
+        );
+        $this->assertEquals(
+            'http://example.com/admin/x.php?sesskey=' . sesskey(),
+            $make('http://example.com/admin/x.php?sesskey=[SESSKEY]')->get_redirect_url()->out(false)
+        );
+        $this->assertEquals(
+            'https://other.example.org/?k',
+            $make('https://other.example.org/?k=[SESSKEY]')->get_redirect_url()->out(false)
+        );
+    }
+
+    /**
      * Test that should not redirect from external URLs.
      */
     public function test_should_not_redirect_from_external_urls(): void {

@@ -183,8 +183,12 @@ class redirect_rule {
             }
         }
 
-        $url = str_replace('[SESSKEY]', sesskey(), $url);
-        return new \moodle_url($url);
+        // The session key must never be sent to another site, so it is only added to local targets.
+        $withkey = str_replace('[SESSKEY]', sesskey(), $url);
+        if (clean_param($withkey, PARAM_LOCALURL) === '') {
+            $withkey = str_replace('[SESSKEY]', '', $url);
+        }
+        return new \moodle_url($withkey);
     }
 
     /**
